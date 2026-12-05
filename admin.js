@@ -33,13 +33,13 @@ function can(roles) { return currentProfile && roles.includes(currentProfile.rol
 async function loadOverview() {
   const queries = await Promise.all([
     supabase.from('projects').select('id',{count:'exact',head:true}).in('status',['verified','published']),
-    supabase.from('citizen_requests').select('id',{count:'exact',head:true}).not('status','in','(resolved,closed)'),
+    requestCountQuery,
     supabase.from('legislative_activities').select('id',{count:'exact',head:true}).eq('status','published'),
     supabase.from('kpi_assessments').select('result,assessed_at').order('assessed_at',{ascending:false}).limit(100)
   ]);
   for (const q of queries) if (q.error) throw q.error;
   document.getElementById('projectCount').textContent = queries[0].count ?? 0;
-  document.getElementById('requestCount').textContent = queries[1].count ?? 0;
+  document.getElementById('requestCount').textContent = can(['admin','service_officer']) ? (queries[1].count ?? 0) : 'Restricted';
   document.getElementById('legislativeCount').textContent = queries[2].count ?? 0;
   const latest = new Map();
   for (const row of queries[3].data || []) if (!latest.has(row.result)) latest.set(row.result,0);
