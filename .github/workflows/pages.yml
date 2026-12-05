@@ -1,0 +1,48 @@
+name: Deploy DONFEDREP website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Inject browser-safe Supabase configuration
+        env:
+          DONFEDREP_SUPABASE_URL: ${{ secrets.DONFEDREP_SUPABASE_URL }}
+          DONFEDREP_SUPABASE_ANON_KEY: ${{ secrets.DONFEDREP_SUPABASE_ANON_KEY }}
+        run: |
+          python - <<'PY'
+          import json, os
+          config = {
+              "supabaseUrl": os.environ.get("DONFEDREP_SUPABASE_URL", ""),
+              "supabaseAnonKey": os.environ.get("DONFEDREP_SUPABASE_ANON_KEY", "")
+          }
+          with open("config.js", "w", encoding="utf-8") as f:
+              f.write("window.DONFEDREP_CONFIG = " + json.dumps(config) + ";\n")
+          PY
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
