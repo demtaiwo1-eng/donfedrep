@@ -70,6 +70,21 @@ async function publishProject(id,button) {
     await refreshDashboard();
   } catch(e) { window.alert(e.message || 'Could not publish project.'); button.disabled=false; }
 }
+
+async function loadLegislative() {
+  const {data,error}=await supabase.from('legislative_activities').select('id,title,activity_type,activity_date,source_url,status').order('created_at',{ascending:false}).limit(12);
+  if(error) throw error;
+  const host=document.getElementById('legislativeList');
+  host.innerHTML=data?.length?data.map(r=>{
+    const item=document.createElement('article');item.className='record-item';
+    const title=document.createElement('b');title.textContent=r.title;item.append(title);
+    const meta=document.createElement('small');meta.textContent=r.activity_type.replaceAll('_',' ')+' · '+(r.activity_date||'Date not supplied')+' · '+(r.source_url||'No source URL');item.append(meta);
+    const status=document.createElement('span');status.className='record-status '+(r.status==='draft'?'pending':'');status.textContent=r.status.toUpperCase();item.append(status);
+    if(can(['admin','researcher','publisher'])&&r.status!=='published'&&r.source_url){const button=document.createElement('button');button.className='table-action';button.textContent='Verify & publish';button.addEventListener('click',async()=>{if(!window.confirm('Have you verified that the linked source supports this activity?'))return;button.disabled=true;const result=await supabase.from('legislative_activities').update({status:'published',published_at:new Date().toISOString()}).eq('id',r.id);if(result.error){window.alert(result.error.message);button.disabled=false;}else await refreshDashboard();});item.append(button);}
+    return item.outerHTML;
+  }).join(''):'<p>No activity records yet.</p>';
+}
+
 async function loadRequests() {
   const host=document.getElementById('requestsTable');
   if(!can(['admin','service_officer'])){host.innerHTML='<tr><td colspan="5">Your role does not have access to citizen case details.</td></tr>';return;}
@@ -92,7 +107,7 @@ async function loadAssessments() {
   host.innerHTML=data?.length?data.map(a=>`<article class="record-item"><b>${safe(a.kpi_rules?.name || 'Assessment')}</b><small>${safe(a.explanation)}</small><span class="record-status ${a.result==='FAIL'?'fail':a.result==='NOT_ASSESSED'?'pending':''}">${safe(a.result)} · ${new Date(a.assessed_at).toLocaleString()}</span></article>`).join(''):'<p>No assessments have been run yet.</p>';
 }
 async function refreshDashboard() {
-  try { await Promise.all([loadOverview(),loadProjects(),loadRequests(),loadAssessments()]); }
+  try { await Promise.all([loadOverview(),loadProjects(),loadLegislative(),loadRequests(),loadAssessments()]); }
   catch(e) { showError(e,'loginFeedback'); }
 }
 async function onSession(session) {
@@ -146,3 +161,11 @@ document.getElementById('runAssessments')?.addEventListener('click',async()=>{
 });
 document.getElementById('refreshRequests')?.addEventListener('click',()=>loadRequests().catch(e=>showError(e,'loginFeedback')));
 document.getElementById('adminThemeToggle')?.addEventListener('click',()=>document.body.classList.toggle('dark'));
+
+document.getElementById('legislativeForm')?.addEventListener('submit',async e=>{
+  e.preventDefault();if(!can(['admin','researcher','publisher']))return;
+  const f=new FormData(e.currentTarget);feedback('legislativeFeedback','Saving activity…');
+  const {error}=await supabase.from('legislative_activities').insert({title:f.get('title'),activity_type:f.get('activity_type'),description:f.get('description'),activity_date:f.get('activity_date')||null,source_url:f.get('source_url')||null,status:'draft',created_by:(await supabase.auth.getUser()).data.user.id});
+  if(error){showError(error,'legislativeFeedback');return;}
+  e.currentTarget.reset();feedback('legislativeFeedback','Activity saved as draft. Verify the linked source before publishing.','success');await refreshDashboard();
+});
