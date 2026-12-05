@@ -18,6 +18,30 @@ async function loadPublicProjects(){
 }
 loadPublicProjects();
 
+
+async function loadPublicUpdates(){
+  const config=window.DONFEDREP_CONFIG||{};
+  if(!config.supabaseUrl||!config.supabaseAnonKey||config.supabaseUrl.includes('YOUR_PROJECT')||config.supabaseAnonKey.includes('YOUR_'))return;
+  const host=document.getElementById('publicUpdates');if(!host)return;
+  try{
+    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+    const client=createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{persistSession:false,autoRefreshToken:false}});
+    const {data,error}=await client.from('legislative_activities').select('id,title,description,activity_type,activity_date,source_url,published_at').eq('status','published').order('published_at',{ascending:false}).limit(5);
+    if(error)throw error;if(!data?.length)return;
+    host.innerHTML='<div class="update-label">VERIFIED PUBLIC RECORDS</div>';
+    data.forEach(r=>{
+      const article=document.createElement('article');article.className='public-update-item';
+      const badge=document.createElement('span');badge.className='status-pill';badge.textContent='PUBLISHED · '+r.activity_type.replaceAll('_',' ').toUpperCase();article.append(badge);
+      const title=document.createElement('h3');title.textContent=r.title;article.append(title);
+      const desc=document.createElement('p');desc.textContent=r.description;article.append(desc);
+      const meta=document.createElement('small');meta.textContent=r.activity_date||'Date not supplied';
+      if(r.source_url){const link=document.createElement('a');link.href=r.source_url;link.target='_blank';link.rel='noopener';link.textContent=' · View source ↗';meta.append(link);}
+      article.append(meta);host.append(article);
+    });
+  }catch(error){console.error('Could not load public activity feed',error);}
+}
+loadPublicUpdates();
+
 const requestForm=document.getElementById('publicRequestForm');
 requestForm?.addEventListener('submit',async event=>{
   event.preventDefault();
