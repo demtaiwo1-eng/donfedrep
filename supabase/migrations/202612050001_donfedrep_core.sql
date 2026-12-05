@@ -93,6 +93,7 @@ create table if not exists public.citizen_requests (
   status text not null default 'new' check (status in ('new','acknowledged','in_progress','resolved','closed','referred')),
   assigned_to uuid references auth.users(id),
   staff_notes text,
+  resolved_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -105,6 +106,11 @@ create table if not exists public.kpi_rules (
   target_value numeric(14,2) not null check (target_value >= 0),
   weight numeric(8,2) not null default 1 check (weight > 0),
   period_label text not null,
+  period_start date,
+  period_end date,
+  check (period_start is null or period_end is null or period_end >= period_start),
+  period_start date,
+  period_end date,
   is_active boolean not null default true,
   is_public boolean not null default false,
   created_by uuid references auth.users(id),
@@ -141,6 +147,20 @@ create index if not exists assessments_rule_idx on public.kpi_assessments(rule_i
 
 create trigger projects_touch_updated before update on public.projects for each row execute function public.touch_updated_at();
 create trigger requests_touch_updated before update on public.citizen_requests for each row execute function public.touch_updated_at();
+
+create or replace function public.set_request_resolved_at()
+returns trigger language plpgsql set search_path = ''
+as $
+begin
+  if new.status = 'resolved' and old.status is distinct from 'resolved' then
+    new.resolved_at = now();
+  elsif new.status <> 'resolved' then
+    new.resolved_at = null;
+  end if;
+  return new;
+end;
+$;
+create trigger requests_set_resolved_at before update on public.citizen_requests for each row execute function public.set_request_resolved_at();
 create trigger rules_touch_updated before update on public.kpi_rules for each row execute function public.touch_updated_at();
 create trigger legislative_touch_updated before update on public.legislative_activities for each row execute function public.touch_updated_at();
 
@@ -194,16 +214,16 @@ begin
   else
     case r.metric_key
       when 'verified_projects' then
-        select count(*) into actual from public.projects where status in ('verified','published');
+        select count(*) into actual from public.projects p where p.status in ('verified','published') and (r.period_start is null or coalesce(p.published_at,p.created_at)::date >= r.period_start) and (r.period_end is null or coalesce(p.published_at,p.created_at)::date <= r.period_end);
       when 'published_legislative_records' then
-        select count(*) into actual from public.legislative_activities where status = 'published';
+        select count(*) into actual from public.legislative_activities l where l.status = 'published' and (r.period_start is null or coalesce(l.published_at,l.created_at)::date >= r.period_start) and (r.period_end is null or coalesce(l.published_at,l.created_at)::date <= r.period_end);
       when 'resolved_requests' then
-        select count(*) into actual from public.citizen_requests where status = 'resolved';
+        select count(*) into actual from public.citizen_requests q where q.status = 'resolved' and q.resolved_at is not null and (r.period_start is null or q.resolved_at::date >= r.period_start) and (r.period_end is null or q.resolved_at::date <= r.period_end);
       when 'projects_with_evidence' then
         select count(distinct p.id) into actual
         from public.projects p
         join public.project_evidence e on e.project_id = p.id
-        where p.status in ('verified','published') and e.verified = true and e.is_public = true;
+        where p.status in ('verified','published') and e.verified = true and e.is_public = true and (r.period_start is null or coalesce(e.verified_at,e.created_at)::date >= r.period_start) and (r.period_end is null or coalesce(e.verified_at,e.created_at)::date <= r.period_end);
       else
         actual := 0;
     end case;
@@ -215,7 +235,7 @@ begin
     else
       verdict := case when actual = r.target_value then 'PASS' else 'FAIL' end;
     end if;
-    explanation := pg_catalog.format('Measured %s=%s; required %s %s for period "%s".', r.metric_key, actual, r.operator, r.target_value, r.period_label);
+    explanation := pg_catalog.format('Measured %s=%s; required %s %s for period "%s" (%s to %s).', r.metric_key, actual, r.operator, r.target_value, r.period_label, coalesce(r.period_start::text,'all-time start'), coalesce(r.period_end::text,'to date'));
   end if;
 
   insert into public.kpi_assessments(rule_id, actual_value, target_value, result, explanation, assessed_by)
