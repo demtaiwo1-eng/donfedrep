@@ -30,7 +30,7 @@ jobs:
               "supabaseAnonKey": os.environ.get("DONFEDREP_SUPABASE_ANON_KEY", "")
           }
           with open("config.js", "w", encoding="utf-8") as f:
-              f.write("window.DONFEDREP_CONFIG = " + json.dumps(config) + ";\\n")
+              f.write("window.DONFEDREP_CONFIG = " + json.dumps(config) + ";\n")
           PY
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
