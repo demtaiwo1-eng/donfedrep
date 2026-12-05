@@ -1,5 +1,23 @@
 const menu=document.getElementById("menuToggle");const nav=document.getElementById("mainNav");menu?.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});nav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu?.setAttribute("aria-expanded","false");}));const theme=document.getElementById("themeToggle");theme?.addEventListener("click",()=>{document.body.classList.toggle("dark");theme.setAttribute("aria-label",document.body.classList.contains("dark")?"Switch to light theme":"Switch to dark theme");});document.getElementById("year").textContent=new Date().getFullYear();
 
+
+async function loadPublicProjects(){
+  const config=window.DONFEDREP_CONFIG||{};
+  if(!config.supabaseUrl||!config.supabaseAnonKey||config.supabaseUrl.includes('YOUR_PROJECT')||config.supabaseAnonKey.includes('YOUR_'))return;
+  const host=document.getElementById('publicProjectRegister');if(!host)return;
+  try{
+    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+    const client=createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{persistSession:false,autoRefreshToken:false}});
+    const {data,error}=await client.from('projects').select('id,title,description,location,budget,stage,published_at').eq('status','published').order('published_at',{ascending:false}).limit(8);
+    if(error)throw error;
+    if(!data?.length)return;
+    const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    host.classList.add('register-populated');
+    host.innerHTML=data.map(p=>`<article class="public-project-card"><span class="status-pill">VERIFIED PUBLIC RECORD</span><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.description)}</p><div class="project-meta"><span>⌖ ${escapeHtml(p.location)}</span><span>₦ ${p.budget==null?'Not stated':new Intl.NumberFormat('en-NG').format(p.budget)}</span><span>${escapeHtml(p.stage.replaceAll('_',' ').toUpperCase())}</span></div></article>`).join('');
+  }catch(error){console.error('Could not load public project register',error);}
+}
+loadPublicProjects();
+
 const requestForm=document.getElementById('publicRequestForm');
 requestForm?.addEventListener('submit',async event=>{
   event.preventDefault();
