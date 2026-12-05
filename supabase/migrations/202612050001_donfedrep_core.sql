@@ -1,5 +1,4 @@
--- DONFEDREP independent Supabase schema
--- Apply in the dedicated DONFEDREP Supabase project only.
+-- DONFEDREP independent Supabase schema. Apply only to its dedicated project.
 create extension if not exists pgcrypto;
 
 create schema if not exists private;
@@ -15,14 +14,27 @@ create table if not exists public.staff_profiles (
 );
 
 create or replace function private.is_donfedrep_staff(allowed_roles text[] default array['admin','researcher','publisher','service_officer'])
-returns boolean language sql stable security definer set search_path = ''
+returns boolean
+language sql stable security definer
+set search_path = ''
 as $$
-  select exists(select 1 from public.staff_profiles p where p.user_id = auth.uid() and p.role = any(allowed_roles));
+  select exists (
+    select 1 from public.staff_profiles p
+    where p.user_id = (select auth.uid())
+      and p.role = any(allowed_roles)
+  );
 $$;
+revoke all on function private.is_donfedrep_staff(text[]) from public, anon;
+grant execute on function private.is_donfedrep_staff(text[]) to authenticated;
 
 create or replace function public.touch_updated_at()
-returns trigger language plpgsql as $$
-begin new.updated_at = now(); return new; end;
+returns trigger language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
 $$;
 
 create table if not exists public.projects (
@@ -127,51 +139,58 @@ create index if not exists requests_status_idx on public.citizen_requests(status
 create index if not exists legislative_status_idx on public.legislative_activities(status, activity_date desc);
 create index if not exists assessments_rule_idx on public.kpi_assessments(rule_id, assessed_at desc);
 
-drop trigger if exists projects_touch_updated on public.projects;
 create trigger projects_touch_updated before update on public.projects for each row execute function public.touch_updated_at();
-drop trigger if exists requests_touch_updated on public.citizen_requests;
 create trigger requests_touch_updated before update on public.citizen_requests for each row execute function public.touch_updated_at();
-drop trigger if exists rules_touch_updated on public.kpi_rules;
 create trigger rules_touch_updated before update on public.kpi_rules for each row execute function public.touch_updated_at();
-drop trigger if exists legislative_touch_updated on public.legislative_activities;
 create trigger legislative_touch_updated before update on public.legislative_activities for each row execute function public.touch_updated_at();
 
 create or replace function public.write_donfedrep_audit()
-returns trigger language plpgsql security definer set search_path = ''
+returns trigger language plpgsql security definer
+set search_path = ''
 as $$
-declare rid text;
+declare
+  rid text;
 begin
-  if tg_op = 'DELETE' then rid := old.id::text; else rid := new.id::text; end if;
+  if tg_op = 'DELETE' then
+    rid := old.id::text;
+  else
+    rid := new.id::text;
+  end if;
   insert into public.audit_logs(actor_id, table_name, record_id, action, metadata)
-  values (auth.uid(), tg_table_name, rid, tg_op, jsonb_build_object('logged_at', now())));
+  values ((select auth.uid()), tg_table_name, rid, tg_op, pg_catalog.jsonb_build_object('logged_at', pg_catalog.now()));
   if tg_op = 'DELETE' then return old; else return new; end if;
 end;
 $$;
+revoke all on function public.write_donfedrep_audit() from public, anon, authenticated;
 
-drop trigger if exists projects_audit on public.projects;
 create trigger projects_audit after insert or update or delete on public.projects for each row execute function public.write_donfedrep_audit();
-drop trigger if exists evidence_audit on public.project_evidence;
 create trigger evidence_audit after insert or update or delete on public.project_evidence for each row execute function public.write_donfedrep_audit();
-drop trigger if exists requests_audit on public.citizen_requests;
 create trigger requests_audit after update on public.citizen_requests for each row execute function public.write_donfedrep_audit();
-drop trigger if exists legislative_audit on public.legislative_activities;
 create trigger legislative_audit after insert or update or delete on public.legislative_activities for each row execute function public.write_donfedrep_audit();
-drop trigger if exists kpi_rules_audit on public.kpi_rules;
 create trigger kpi_rules_audit after insert or update or delete on public.kpi_rules for each row execute function public.write_donfedrep_audit();
 
 create or replace function public.assess_kpi_rule(p_rule_id uuid)
 returns public.kpi_assessments
-language plpgsql security definer set search_path = ''
+language plpgsql security definer
+set search_path = ''
 as $$
-declare r public.kpi_rules%rowtype; actual numeric(14,2); verdict text; explanation text; result_row public.kpi_assessments%rowtype;
+declare
+  r public.kpi_rules%rowtype;
+  actual numeric(14,2);
+  verdict text;
+  explanation text;
+  result_row public.kpi_assessments%rowtype;
 begin
   if not private.is_donfedrep_staff(array['admin','researcher']) then
     raise exception 'Not authorised to run KPI assessments' using errcode = '42501';
   end if;
   select * into r from public.kpi_rules where id = p_rule_id;
   if not found then raise exception 'KPI rule not found'; end if;
+
   if not r.is_active then
-    actual := 0; verdict := 'NOT_ASSESSED'; explanation := 'Rule is inactive; no pass or fail decision was made.';
+    actual := 0;
+    verdict := 'NOT_ASSESSED';
+    explanation := 'Rule is inactive; no pass or fail decision was made.';
   else
     case r.metric_key
       when 'verified_projects' then
@@ -181,27 +200,38 @@ begin
       when 'resolved_requests' then
         select count(*) into actual from public.citizen_requests where status = 'resolved';
       when 'projects_with_evidence' then
-        select count(distinct p.id) into actual from public.projects p join public.project_evidence e on e.project_id = p.id where p.status in ('verified','published') and e.verified = true and e.is_public = true;
+        select count(distinct p.id) into actual
+        from public.projects p
+        join public.project_evidence e on e.project_id = p.id
+        where p.status in ('verified','published') and e.verified = true and e.is_public = true;
       else
         actual := 0;
     end case;
-    if r.operator = '>=' then verdict := case when actual >= r.target_value then 'PASS' else 'FAIL' end;
-    elsif r.operator = '<=' then verdict := case when actual <= r.target_value then 'PASS' else 'FAIL' end;
-    else verdict := case when actual = r.target_value then 'PASS' else 'FAIL' end;
+
+    if r.operator = '>=' then
+      verdict := case when actual >= r.target_value then 'PASS' else 'FAIL' end;
+    elsif r.operator = '<=' then
+      verdict := case when actual <= r.target_value then 'PASS' else 'FAIL' end;
+    else
+      verdict := case when actual = r.target_value then 'PASS' else 'FAIL' end;
     end if;
-    explanation := format('Measured %s=%s; required %s %s for period "%s".', r.metric_key, actual, r.operator, r.target_value, r.period_label);
+    explanation := pg_catalog.format('Measured %s=%s; required %s %s for period "%s".', r.metric_key, actual, r.operator, r.target_value, r.period_label);
   end if;
+
   insert into public.kpi_assessments(rule_id, actual_value, target_value, result, explanation, assessed_by)
-  values (r.id, actual, r.target_value, verdict, explanation, auth.uid()) returning * into result_row;
+  values (r.id, actual, r.target_value, verdict, explanation, (select auth.uid()))
+  returning * into result_row;
   return result_row;
 end;
 $$;
 
 create or replace function public.assess_all_kpi_rules()
 returns setof public.kpi_assessments
-language plpgsql security definer set search_path = ''
+language plpgsql security definer
+set search_path = ''
 as $$
-declare r record;
+declare
+  r record;
 begin
   if not private.is_donfedrep_staff(array['admin','researcher']) then
     raise exception 'Not authorised to run KPI assessments' using errcode = '42501';
@@ -209,8 +239,13 @@ begin
   for r in select id from public.kpi_rules loop
     return next public.assess_kpi_rule(r.id);
   end loop;
+  return;
 end;
 $$;
+revoke all on function public.assess_kpi_rule(uuid) from public, anon;
+revoke all on function public.assess_all_kpi_rules() from public, anon;
+grant execute on function public.assess_kpi_rule(uuid) to authenticated;
+grant execute on function public.assess_all_kpi_rules() to authenticated;
 
 alter table public.staff_profiles enable row level security;
 alter table public.projects enable row level security;
@@ -221,54 +256,86 @@ alter table public.kpi_rules enable row level security;
 alter table public.kpi_assessments enable row level security;
 alter table public.audit_logs enable row level security;
 
-create policy "staff can read own profile or admin can read all" on public.staff_profiles for select to authenticated using (user_id = auth.uid() or private.is_donfedrep_staff(array['admin']));
-create policy "admins manage staff profiles" on public.staff_profiles for all to authenticated using ((select private.is_donfedrep_staff(array['admin'])) with check ((select private.is_donfedrep_staff(array['admin']));
+create policy "staff can read own profile or admin can read all"
+on public.staff_profiles for select to authenticated
+using (user_id = (select auth.uid()) or (select private.is_donfedrep_staff(array['admin'])));
+create policy "admins manage staff profiles"
+on public.staff_profiles for all to authenticated
+using ((select private.is_donfedrep_staff(array['admin'])))
+with check ((select private.is_donfedrep_staff(array['admin'])));
 
-create policy "public reads published projects" on public.projects for select to anon, authenticated using (status = 'published');
-create policy "staff reads projects" on public.projects for select to authenticated using ((select private.is_donfedrep_staff());
-create policy "research team inserts projects" on public.projects for insert to authenticated with check ((select private.is_donfedrep_staff(array['admin','researcher']));
-create policy "research team updates projects" on public.projects for update to authenticated using ((select private.is_donfedrep_staff(array['admin','researcher'])) with check ((select private.is_donfedrep_staff(array['admin','researcher']));
-create policy "admins delete projects" on public.projects for delete to authenticated using ((select private.is_donfedrep_staff(array['admin']));
+create policy "public reads published projects"
+on public.projects for select to anon, authenticated using (status = 'published');
+create policy "staff reads projects"
+on public.projects for select to authenticated using ((select private.is_donfedrep_staff()));
+create policy "research team inserts projects"
+on public.projects for insert to authenticated with check ((select private.is_donfedrep_staff(array['admin','researcher'])));
+create policy "research team updates projects"
+on public.projects for update to authenticated
+using ((select private.is_donfedrep_staff(array['admin','researcher'])))
+with check ((select private.is_donfedrep_staff(array['admin','researcher'])));
+create policy "admins delete projects"
+on public.projects for delete to authenticated using ((select private.is_donfedrep_staff(array['admin'])));
 
-create policy "public reads public verified evidence" on public.project_evidence for select to anon, authenticated using (is_public = true and verified = true);
-create policy "staff reads evidence" on public.project_evidence for select to authenticated using ((select private.is_donfedrep_staff());
-create policy "staff manages evidence" on public.project_evidence for all to authenticated using ((select private.is_donfedrep_staff(array['admin','researcher'])) with check ((select private.is_donfedrep_staff(array['admin','researcher']));
+create policy "public reads public verified evidence"
+on public.project_evidence for select to anon, authenticated using (is_public = true and verified = true);
+create policy "staff reads evidence"
+on public.project_evidence for select to authenticated using ((select private.is_donfedrep_staff()));
+create policy "staff manages evidence"
+on public.project_evidence for all to authenticated
+using ((select private.is_donfedrep_staff(array['admin','researcher'])))
+with check ((select private.is_donfedrep_staff(array['admin','researcher'])));
 
-create policy "public reads published legislative activities" on public.legislative_activities for select to anon, authenticated using (status = 'published');
-create policy "staff reads legislative activities" on public.legislative_activities for select to authenticated using ((select private.is_donfedrep_staff());
-create policy "staff manages legislative activities" on public.legislative_activities for all to authenticated using ((select private.is_donfedrep_staff(array['admin','researcher','publisher'])) with check ((select private.is_donfedrep_staff(array['admin','researcher','publisher']));
+create policy "public reads published legislative activities"
+on public.legislative_activities for select to anon, authenticated using (status = 'published');
+create policy "staff reads legislative activities"
+on public.legislative_activities for select to authenticated using ((select private.is_donfedrep_staff()));
+create policy "staff manages legislative activities"
+on public.legislative_activities for all to authenticated
+using ((select private.is_donfedrep_staff(array['admin','researcher','publisher'])))
+with check ((select private.is_donfedrep_staff(array['admin','researcher','publisher'])));
 
-create policy "public submits citizen requests" on public.citizen_requests for insert to anon, authenticated with check (status = 'new' and assigned_to is null and staff_notes is null);
-create policy "service team reads citizen requests" on public.citizen_requests for select to authenticated using ((select private.is_donfedrep_staff(array['admin','service_officer']));
-create policy "service staff updates requests" on public.citizen_requests for update to authenticated using ((select private.is_donfedrep_staff(array['admin','service_officer'])) with check ((select private.is_donfedrep_staff(array['admin','service_officer']));
-create policy "admins delete requests" on public.citizen_requests for delete to authenticated using ((select private.is_donfedrep_staff(array['admin']));
+create policy "public submits citizen requests"
+on public.citizen_requests for insert to anon, authenticated
+with check (status = 'new' and assigned_to is null and staff_notes is null);
+create policy "service team reads citizen requests"
+on public.citizen_requests for select to authenticated
+using ((select private.is_donfedrep_staff(array['admin','service_officer'])));
+create policy "service staff updates requests"
+on public.citizen_requests for update to authenticated
+using ((select private.is_donfedrep_staff(array['admin','service_officer'])))
+with check ((select private.is_donfedrep_staff(array['admin','service_officer'])));
+create policy "admins delete requests"
+on public.citizen_requests for delete to authenticated
+using ((select private.is_donfedrep_staff(array['admin'])));
 
-create policy "staff reads KPI rules" on public.kpi_rules for select to authenticated using ((select private.is_donfedrep_staff());
-create policy "public reads published KPI rules" on public.kpi_rules for select to anon, authenticated using (is_public = true and is_active = true);
-create policy "admins manage KPI rules" on public.kpi_rules for all to authenticated using ((select private.is_donfedrep_staff(array['admin'])) with check ((select private.is_donfedrep_staff(array['admin']));
-create policy "staff reads assessments" on public.kpi_assessments for select to authenticated using ((select private.is_donfedrep_staff());
-create policy "public reads assessments for public rules" on public.kpi_assessments for select to anon, authenticated using (exists(select 1 from public.kpi_rules r where r.id = rule_id and r.is_public = true and r.is_active = true));
+create policy "staff reads KPI rules"
+on public.kpi_rules for select to authenticated using ((select private.is_donfedrep_staff()));
+create policy "public reads published KPI rules"
+on public.kpi_rules for select to anon, authenticated using (is_public = true and is_active = true);
+create policy "admins manage KPI rules"
+on public.kpi_rules for all to authenticated
+using ((select private.is_donfedrep_staff(array['admin'])))
+with check ((select private.is_donfedrep_staff(array['admin'])));
+create policy "staff reads assessments"
+on public.kpi_assessments for select to authenticated using ((select private.is_donfedrep_staff()));
+create policy "public reads assessments for public rules"
+on public.kpi_assessments for select to anon, authenticated
+using (exists(select 1 from public.kpi_rules r where r.id = rule_id and r.is_public = true and r.is_active = true));
 
-create policy "admins read audit log" on public.audit_logs for select to authenticated using ((select private.is_donfedrep_staff(array['admin']));
+create policy "admins read audit log"
+on public.audit_logs for select to authenticated using ((select private.is_donfedrep_staff(array['admin'])));
 
+-- Explicit grants are required for the Supabase Data API on newer projects.
 grant usage on schema public to anon, authenticated;
 grant select on public.projects, public.project_evidence, public.legislative_activities, public.kpi_rules, public.kpi_assessments to anon, authenticated;
 grant insert on public.citizen_requests to anon, authenticated;
 grant select, insert, update, delete on public.staff_profiles, public.projects, public.project_evidence, public.legislative_activities, public.citizen_requests, public.kpi_rules, public.kpi_assessments, public.audit_logs to authenticated;
 grant usage, select on sequence public.audit_logs_id_seq to authenticated;
-revoke all on function private.is_donfedrep_staff(text[]) from public, anon;
-grant execute on function private.is_donfedrep_staff(text[]) to authenticated;
-revoke all on function public.write_donfedrep_audit() from public, anon, authenticated;
-revoke all on function private.create_donfedrep_staff_profile() from public, anon, authenticated;
-revoke all on function public.assess_kpi_rule(uuid) from public, anon;
-revoke all on function public.assess_all_kpi_rules() from public, anon;
-grant execute on function public.assess_kpi_rule(uuid) to authenticated;
-grant execute on function public.assess_all_kpi_rules() to authenticated;
 
--- New auth users receive a restricted service_officer profile. An existing project owner
--- must promote the first administrator manually using the SQL in docs/ADMIN_SETUP.md.
 create or replace function private.create_donfedrep_staff_profile()
-returns trigger language plpgsql security definer set search_path = ''
+returns trigger language plpgsql security definer
+set search_path = ''
 as $$
 begin
   insert into public.staff_profiles(user_id, full_name, role)
@@ -277,6 +344,7 @@ begin
   return new;
 end;
 $$;
-drop trigger if exists on_auth_user_created_donfedrep on auth.users;
-create trigger on_auth_user_created_donfedrep after insert on auth.users for each row execute function private.create_donfedrep_staff_profile();
-
+revoke all on function private.create_donfedrep_staff_profile() from public, anon, authenticated;
+create trigger on_auth_user_created_donfedrep
+after insert on auth.users
+for each row execute function private.create_donfedrep_staff_profile();
