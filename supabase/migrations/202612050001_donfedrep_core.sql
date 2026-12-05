@@ -203,7 +203,7 @@ language plpgsql security definer set search_path = public, auth
 as $$
 declare r record;
 begin
-  if not public.is_donfedrep_staff(array['admin','researcher']) then
+  if not private.is_donfedrep_staff(array['admin','researcher']) then
     raise exception 'Not authorised to run KPI assessments' using errcode = '42501';
   end if;
   for r in select id from public.kpi_rules loop
@@ -221,35 +221,35 @@ alter table public.kpi_rules enable row level security;
 alter table public.kpi_assessments enable row level security;
 alter table public.audit_logs enable row level security;
 
-create policy "staff can read own profile or admin can read all" on public.staff_profiles for select to authenticated using (user_id = auth.uid() or public.is_donfedrep_staff(array['admin']));
-create policy "admins manage staff profiles" on public.staff_profiles for all to authenticated using (public.is_donfedrep_staff(array['admin'])) with check (public.is_donfedrep_staff(array['admin']));
+create policy "staff can read own profile or admin can read all" on public.staff_profiles for select to authenticated using (user_id = auth.uid() or private.is_donfedrep_staff(array['admin']));
+create policy "admins manage staff profiles" on public.staff_profiles for all to authenticated using (private.is_donfedrep_staff(array['admin'])) with check (private.is_donfedrep_staff(array['admin']));
 
 create policy "public reads published projects" on public.projects for select to anon, authenticated using (status = 'published');
-create policy "staff reads projects" on public.projects for select to authenticated using (public.is_donfedrep_staff());
-create policy "research team inserts projects" on public.projects for insert to authenticated with check (public.is_donfedrep_staff(array['admin','researcher']));
-create policy "research team updates projects" on public.projects for update to authenticated using (public.is_donfedrep_staff(array['admin','researcher'])) with check (public.is_donfedrep_staff(array['admin','researcher']));
-create policy "admins delete projects" on public.projects for delete to authenticated using (public.is_donfedrep_staff(array['admin']));
+create policy "staff reads projects" on public.projects for select to authenticated using (private.is_donfedrep_staff());
+create policy "research team inserts projects" on public.projects for insert to authenticated with check (private.is_donfedrep_staff(array['admin','researcher']));
+create policy "research team updates projects" on public.projects for update to authenticated using (private.is_donfedrep_staff(array['admin','researcher'])) with check (private.is_donfedrep_staff(array['admin','researcher']));
+create policy "admins delete projects" on public.projects for delete to authenticated using (private.is_donfedrep_staff(array['admin']));
 
 create policy "public reads public verified evidence" on public.project_evidence for select to anon, authenticated using (is_public = true and verified = true);
-create policy "staff reads evidence" on public.project_evidence for select to authenticated using (public.is_donfedrep_staff());
-create policy "staff manages evidence" on public.project_evidence for all to authenticated using (public.is_donfedrep_staff(array['admin','researcher'])) with check (public.is_donfedrep_staff(array['admin','researcher']));
+create policy "staff reads evidence" on public.project_evidence for select to authenticated using (private.is_donfedrep_staff());
+create policy "staff manages evidence" on public.project_evidence for all to authenticated using (private.is_donfedrep_staff(array['admin','researcher'])) with check (private.is_donfedrep_staff(array['admin','researcher']));
 
 create policy "public reads published legislative activities" on public.legislative_activities for select to anon, authenticated using (status = 'published');
-create policy "staff reads legislative activities" on public.legislative_activities for select to authenticated using (public.is_donfedrep_staff());
-create policy "staff manages legislative activities" on public.legislative_activities for all to authenticated using (public.is_donfedrep_staff(array['admin','researcher','publisher'])) with check (public.is_donfedrep_staff(array['admin','researcher','publisher']));
+create policy "staff reads legislative activities" on public.legislative_activities for select to authenticated using (private.is_donfedrep_staff());
+create policy "staff manages legislative activities" on public.legislative_activities for all to authenticated using (private.is_donfedrep_staff(array['admin','researcher','publisher'])) with check (private.is_donfedrep_staff(array['admin','researcher','publisher']));
 
 create policy "public submits citizen requests" on public.citizen_requests for insert to anon, authenticated with check (status = 'new' and assigned_to is null and staff_notes is null);
-create policy "staff reads citizen requests" on public.citizen_requests for select to authenticated using (public.is_donfedrep_staff());
-create policy "service staff updates requests" on public.citizen_requests for update to authenticated using (public.is_donfedrep_staff(array['admin','service_officer'])) with check (public.is_donfedrep_staff(array['admin','service_officer']));
-create policy "admins delete requests" on public.citizen_requests for delete to authenticated using (public.is_donfedrep_staff(array['admin']));
+create policy "service team reads citizen requests" on public.citizen_requests for select to authenticated using (private.is_donfedrep_staff(array['admin','service_officer']));
+create policy "service staff updates requests" on public.citizen_requests for update to authenticated using (private.is_donfedrep_staff(array['admin','service_officer'])) with check (private.is_donfedrep_staff(array['admin','service_officer']));
+create policy "admins delete requests" on public.citizen_requests for delete to authenticated using (private.is_donfedrep_staff(array['admin']));
 
-create policy "staff reads KPI rules" on public.kpi_rules for select to authenticated using (public.is_donfedrep_staff());
+create policy "staff reads KPI rules" on public.kpi_rules for select to authenticated using (private.is_donfedrep_staff());
 create policy "public reads published KPI rules" on public.kpi_rules for select to anon, authenticated using (is_public = true and is_active = true);
-create policy "admins manage KPI rules" on public.kpi_rules for all to authenticated using (public.is_donfedrep_staff(array['admin'])) with check (public.is_donfedrep_staff(array['admin']));
-create policy "staff reads assessments" on public.kpi_assessments for select to authenticated using (public.is_donfedrep_staff());
+create policy "admins manage KPI rules" on public.kpi_rules for all to authenticated using (private.is_donfedrep_staff(array['admin'])) with check (private.is_donfedrep_staff(array['admin']));
+create policy "staff reads assessments" on public.kpi_assessments for select to authenticated using (private.is_donfedrep_staff());
 create policy "public reads assessments for public rules" on public.kpi_assessments for select to anon, authenticated using (exists(select 1 from public.kpi_rules r where r.id = rule_id and r.is_public = true and r.is_active = true));
 
-create policy "admins read audit log" on public.audit_logs for select to authenticated using (public.is_donfedrep_staff(array['admin']));
+create policy "admins read audit log" on public.audit_logs for select to authenticated using (private.is_donfedrep_staff(array['admin']));
 
 grant usage on schema public to anon, authenticated;
 grant select on public.projects, public.project_evidence, public.legislative_activities, public.kpi_rules, public.kpi_assessments to anon, authenticated;
