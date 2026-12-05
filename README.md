@@ -1,36 +1,40 @@
 # DONFEDREP
 
-Independent public representation and constituency accountability platform.
+Independent public representation and constituency accountability platform for **Hon. Folajimi Oyekunle (DON)**, Ibadan North Federal Constituency, Oyo State, Nigeria.
 
-## Current delivery
-- Responsive public-facing website with accessible navigation and light/dark themes.
-- Public sections for representation, project register, updates, accountability standards and contact channels.
-- Clear empty states: no representative identity, constituency, project, KPI score or official contact information is invented.
-- Static front-end only at this stage. Citizen submissions, authentication, database persistence, social monitoring and administrator tools are **not yet connected**.
+## Implemented in this repository
+- Responsive public-facing website with mobile navigation and light/dark themes.
+- Representative identity and constituency profile.
+- Public project register and verified-update sections with explicit empty states.
+- Public citizen-request form wired to Supabase once configuration is supplied.
+- Administrator dashboard with email/password sign-in, role checks, project entry, evidence review/publishing, citizen-request status management and KPI rules/assessments.
+- Dedicated PostgreSQL schema migration with RLS policies, role profiles, evidence records, audit events and deterministic KPI assessment functions.
+- No subject-specific facts, project examples, public performance figures or contact information are fabricated.
 
-## Architecture direction
-DONFEDREP is a separate product and must keep its own repository, database, credentials and deployment. The Sharafadeen Alli/CampTech repository is a technical reference only. Reusable ideas include source monitoring, evidence records, configurable KPI rules and automated browser checks; do not copy subject-specific records, credentials or branding.
+## Independent infrastructure
+DONFEDREP must use its own Supabase project, credentials and deployment configuration. The Sharafadeen Alli/CampTech repository is a technical reference only. Do not reuse its data, credentials or subject-specific records.
 
-## Local preview
-Open `index.html` in a browser, or run a local static server:
+## Configure the database
+Follow [docs/ADMIN_SETUP.md](docs/ADMIN_SETUP.md). Apply `supabase/migrations/202612050001_donfedrep_core.sql` to a dedicated DONFEDREP Supabase project, create the first administrator and configure `config.js` from `config.example.js`.
+
+**Security:** `config.js` is git-ignored. Only the browser-safe Supabase publishable/anon key belongs there. Never expose a service-role key or database password.
+
+## Preview
+Open `index.html` directly or run:
 ```bash
 python -m http.server 8080
 ```
-Then visit http://localhost:8080.
+Visit http://localhost:8080 and http://localhost:8080/admin.html.
 
-## GitHub Pages
-The workflow in `.github/workflows/pages.yml` builds and publishes this static site from `main`. In repository Settings → Pages, choose **GitHub Actions** as the build and deployment source if it is not already enabled.
+## Hosting
+The Pages workflow is configured to publish from GitHub Actions. Enable GitHub Pages in repository Settings → Pages. The deployment must inject the private, git-ignored `config.js` from a GitHub Actions secret or other secure configuration step before the admin and citizen request features can connect.
 
-Expected project URL: https://demtaiwo1-eng.github.io/donfedrep/
+Expected URL: https://demtaiwo1-eng.github.io/donfedrep/
 
-## Before public launch
-1. Confirm the full subject name, official title, constituency and jurisdiction.
-2. Confirm official logo, brand colours, verified biography and contact channels.
-3. Provision an independent backend/database and role-based access controls.
-4. Implement evidence-backed project and legislative records with source URLs and audit history.
-5. Implement deterministic KPI rules: PASS only when valid evidence meets the configured rule; FAIL when the required condition is unmet; NOT ASSESSED when configuration/data is missing. Never convert missing evidence into a pass.
-6. Add privacy notice, retention policy, abuse controls and secure citizen-request handling.
-7. Run Chromium/Selenium tests against desktop and mobile layouts before release.
+## KPI decision rules
+PASS is returned only when the live database count meets the configured threshold. FAIL is returned when the configured condition is not met. Inactive rules are NOT_ASSESSED. Every assessment stores the actual value, target, rule, explanation and timestamp. A KPI score is not a substitute for transparent methodology and source records.
 
-## Data integrity
-All sample or unverified information must be labelled. Performance claims must link to evidence. Public-facing scores must disclose their criteria, time period, source records and calculation version.
+## Current limitations
+- Supabase project creation and migration application are pending approval of the dedicated project destination.
+- `config.js` is not configured, so sign-in and request submission will remain disabled until the project URL and public key are supplied.
+- CAPTCHA, privacy notice, rate limiting, request reference IDs, evidence file storage, social-source monitoring and expanded legislative entry workflows remain future work.
