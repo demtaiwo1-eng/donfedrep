@@ -11,9 +11,23 @@ async function loadPublicProjects(){
     const {data,error}=await client.from('projects').select('id,title,description,location,budget,stage,published_at').eq('status','published').order('published_at',{ascending:false}).limit(8);
     if(error)throw error;
     if(!data?.length)return;
-    const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    host.classList.add('register-populated');
-    host.innerHTML=data.map(p=>`<article class="public-project-card"><span class="status-pill">VERIFIED PUBLIC RECORD</span><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.description)}</p><div class="project-meta"><span>⌖ ${escapeHtml(p.location)}</span><span>₦ ${p.budget==null?'Not stated':new Intl.NumberFormat('en-NG').format(p.budget)}</span><span>${escapeHtml(p.stage.replaceAll('_',' ').toUpperCase())}</span></div></article>`).join('');
+    const {data:evidence,error:evidenceError}=await client.from('project_evidence').select('project_id,title,source_url').eq('verified',true).eq('is_public',true).in('project_id',data.map(p=>p.id));
+    if(evidenceError)throw evidenceError;
+    const evidenceByProject=new Map();
+    (evidence||[]).forEach(item=>{const list=evidenceByProject.get(item.project_id)||[];list.push(item);evidenceByProject.set(item.project_id,list);});
+    host.classList.add('register-populated');host.replaceChildren();
+    data.forEach(p=>{
+      const card=document.createElement('article');card.className='public-project-card';
+      const badge=document.createElement('span');badge.className='status-pill';badge.textContent='VERIFIED PUBLIC RECORD';card.append(badge);
+      const title=document.createElement('h3');title.textContent=p.title;card.append(title);
+      const description=document.createElement('p');description.textContent=p.description;card.append(description);
+      const meta=document.createElement('div');meta.className='project-meta';
+      [['⌖ ',p.location],['₦ ',p.budget==null?'Not stated':new Intl.NumberFormat('en-NG').format(p.budget)],[ '',p.stage.replaceAll('_',' ').toUpperCase()]].forEach(pair=>{const span=document.createElement('span');span.textContent=pair[0]+pair[1];meta.append(span);});
+      card.append(meta);
+      const sources=evidenceByProject.get(p.id)||[];
+      if(sources.length){const evidenceBox=document.createElement('div');evidenceBox.className='project-evidence-links';const label=document.createElement('b');label.textContent='Supporting evidence';evidenceBox.append(label);sources.forEach(source=>{try{const url=new URL(source.source_url);if(!['https:','http:'].includes(url.protocol))return;const link=document.createElement('a');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=source.title+' ↗';evidenceBox.append(link);}catch(_){}});card.append(evidenceBox);}
+      host.append(card);
+    });
   }catch(error){console.error('Could not load public project register',error);}
 }
 loadPublicProjects();
