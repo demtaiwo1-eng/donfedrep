@@ -149,7 +149,7 @@ document.getElementById('projectForm')?.addEventListener('submit',async e=>{
 document.getElementById('ruleForm')?.addEventListener('submit',async e=>{
   e.preventDefault();if(!can(['admin']))return;
   const f=new FormData(e.currentTarget);feedback('ruleFeedback','Saving rule…');
-  const {error}=await supabase.from('kpi_rules').insert({name:f.get('metric_key').replaceAll('_',' '),metric_key:f.get('metric_key'),operator:f.get('operator'),target_value:Number(f.get('target_value')),period_label:f.get('period_label'),created_by:(await supabase.auth.getUser()).data.user.id,is_active:true,is_public:true});
+  const {error}=await supabase.from('kpi_rules').insert({name:f.get('metric_key').replaceAll('_',' '),metric_key:f.get('metric_key'),operator:f.get('operator'),target_value:Number(f.get('target_value')),period_label:f.get('period_label'),period_start:f.get('period_start')||null,period_end:f.get('period_end')||null,created_by:(await supabase.auth.getUser()).data.user.id,is_active:true,is_public:true});
   if(error){showError(error,'ruleFeedback');return;}
   e.currentTarget.reset();feedback('ruleFeedback','Rule saved. Run assessments to calculate PASS or FAIL from database records.','success');await refreshDashboard();
 });
