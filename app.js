@@ -49,7 +49,7 @@ async function loadPublicUpdates(){
       const title=document.createElement('h3');title.textContent=r.title;article.append(title);
       const desc=document.createElement('p');desc.textContent=r.description;article.append(desc);
       const meta=document.createElement('small');meta.textContent=r.activity_date||'Date not supplied';
-      if(r.source_url){const link=document.createElement('a');link.href=r.source_url;link.target='_blank';link.rel='noopener';link.textContent=' · View source ↗';meta.append(link);}
+      if(r.source_url){try{const url=new URL(r.source_url);if(['https:','http:'].includes(url.protocol)){const link=document.createElement('a');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=' · View source ↗';meta.append(link);}}catch(_){}}
       article.append(meta);host.append(article);
     });
   }catch(error){console.error('Could not load public activity feed',error);}
