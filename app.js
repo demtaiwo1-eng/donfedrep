@@ -6,7 +6,7 @@ async function loadPublicProjects(){
   if(!config.supabaseUrl||!config.supabaseAnonKey||config.supabaseUrl.includes('YOUR_PROJECT')||config.supabaseAnonKey.includes('YOUR_'))return;
   const host=document.getElementById('publicProjectRegister');if(!host)return;
   try{
-    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.120.0');
     const client=createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{persistSession:false,autoRefreshToken:false}});
     const {data,error}=await client.from('projects').select('id,title,description,location,budget,stage,published_at').eq('status','published').order('published_at',{ascending:false}).limit(8);
     if(error)throw error;
@@ -24,7 +24,7 @@ async function loadPublicUpdates(){
   if(!config.supabaseUrl||!config.supabaseAnonKey||config.supabaseUrl.includes('YOUR_PROJECT')||config.supabaseAnonKey.includes('YOUR_'))return;
   const host=document.getElementById('publicUpdates');if(!host)return;
   try{
-    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.120.0');
     const client=createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{persistSession:false,autoRefreshToken:false}});
     const {data,error}=await client.from('legislative_activities').select('id,title,description,activity_type,activity_date,source_url,published_at').eq('status','published').order('published_at',{ascending:false}).limit(5);
     if(error)throw error;if(!data?.length)return;
@@ -54,7 +54,7 @@ requestForm?.addEventListener('submit',async event=>{
   }
   button.disabled=true;button.textContent='Submitting…';feedback.textContent='Sending your request securely…';feedback.className='form-feedback';
   try{
-    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.120.0');
     const client=createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{persistSession:false,autoRefreshToken:false}});
     const values=new FormData(requestForm);
     const {error}=await client.from('citizen_requests').insert({
