@@ -109,8 +109,6 @@ create table if not exists public.kpi_rules (
   period_start date,
   period_end date,
   check (period_start is null or period_end is null or period_end >= period_start),
-  period_start date,
-  period_end date,
   is_active boolean not null default true,
   is_public boolean not null default false,
   created_by uuid references auth.users(id),
