@@ -8,7 +8,7 @@ const authPanel = document.getElementById('authPanel');
 const dashboard = document.getElementById('dashboard');
 const loginFeedback = document.getElementById('loginFeedback');
 const supabase = ready ? createClient(config.supabaseUrl, config.supabaseAnonKey, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
 }) : null;
 let currentProfile = null;
 
