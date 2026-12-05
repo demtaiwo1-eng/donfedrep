@@ -31,6 +31,7 @@ function safe(value) {
 function can(roles) { return currentProfile && roles.includes(currentProfile.role); }
 
 async function loadOverview() {
+  const requestCountQuery = can(['admin','service_officer']) ? supabase.from('citizen_requests').select('id',{count:'exact',head:true}).not('status','in','(resolved,closed)') : Promise.resolve({count:null,error:null});
   const queries = await Promise.all([
     supabase.from('projects').select('id',{count:'exact',head:true}).in('status',['verified','published']),
     requestCountQuery,
@@ -70,9 +71,10 @@ async function publishProject(id,button) {
   } catch(e) { window.alert(e.message || 'Could not publish project.'); button.disabled=false; }
 }
 async function loadRequests() {
+  const host=document.getElementById('requestsTable');
+  if(!can(['admin','service_officer'])){host.innerHTML='<tr><td colspan="5">Your role does not have access to citizen case details.</td></tr>';return;}
   const {data,error}=await supabase.from('citizen_requests').select('id,full_name,contact,category,title,status,created_at').order('created_at',{ascending:false}).limit(30);
   if(error) throw error;
-  const host=document.getElementById('requestsTable');
   host.innerHTML=data?.length?data.map(r=>`<tr><td><b>${safe(r.title)}</b><br><small>${safe(r.full_name)} · ${safe(r.contact)}</small></td><td>${safe(r.category)}</td><td>${new Date(r.created_at).toLocaleDateString()}</td><td><span class="record-status ${r.status==='resolved'?'':'pending'}">${safe(r.status.toUpperCase())}</span></td><td><select aria-label="Change request status" data-id="${r.id}" class="request-status"><option value="new" ${r.status==='new'?'selected':''}>New</option><option value="acknowledged" ${r.status==='acknowledged'?'selected':''}>Acknowledged</option><option value="in_progress" ${r.status==='in_progress'?'selected':''}>In progress</option><option value="resolved" ${r.status==='resolved'?'selected':''}>Resolved</option><option value="referred" ${r.status==='referred'?'selected':''}>Referred</option><option value="closed" ${r.status==='closed'?'selected':''}>Closed</option></select> <button class="table-action save-request" data-id="${r.id}">Save</button></td></tr>`).join(''):'<tr><td colspan="5">No requests received yet.</td></tr>';
   host.querySelectorAll('.save-request').forEach(btn=>btn.addEventListener('click',()=>updateRequest(btn.dataset.id,btn)));
 }
