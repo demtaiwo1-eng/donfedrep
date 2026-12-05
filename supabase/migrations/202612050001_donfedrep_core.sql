@@ -148,7 +148,7 @@ create trigger requests_touch_updated before update on public.citizen_requests f
 
 create or replace function public.set_request_resolved_at()
 returns trigger language plpgsql set search_path = ''
-as $
+as $request_trigger$
 begin
   if new.status = 'resolved' and old.status is distinct from 'resolved' then
     new.resolved_at = now();
@@ -157,7 +157,7 @@ begin
   end if;
   return new;
 end;
-$;
+$request_trigger$;
 create trigger requests_set_resolved_at before update on public.citizen_requests for each row execute function public.set_request_resolved_at();
 create trigger rules_touch_updated before update on public.kpi_rules for each row execute function public.touch_updated_at();
 create trigger legislative_touch_updated before update on public.legislative_activities for each row execute function public.touch_updated_at();
