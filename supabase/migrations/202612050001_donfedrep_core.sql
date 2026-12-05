@@ -2,6 +2,10 @@
 -- Apply in the dedicated DONFEDREP Supabase project only.
 create extension if not exists pgcrypto;
 
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to authenticated;
+
 create table if not exists public.staff_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null default '',
@@ -10,7 +14,7 @@ create table if not exists public.staff_profiles (
   updated_at timestamptz not null default now()
 );
 
-create or replace function public.is_donfedrep_staff(allowed_roles text[] default array['admin','researcher','publisher','service_officer'])
+create or replace function private.is_donfedrep_staff(allowed_roles text[] default array['admin','researcher','publisher','service_officer'])
 returns boolean language sql stable security definer set search_path = public, auth
 as $$
   select exists(select 1 from public.staff_profiles p where p.user_id = auth.uid() and p.role = any(allowed_roles));
@@ -161,7 +165,7 @@ language plpgsql security definer set search_path = public, auth
 as $$
 declare r public.kpi_rules%rowtype; actual numeric(14,2); verdict text; explanation text; result_row public.kpi_assessments%rowtype;
 begin
-  if not public.is_donfedrep_staff(array['admin','researcher']) then
+  if not private.is_donfedrep_staff(array['admin','researcher']) then
     raise exception 'Not authorised to run KPI assessments' using errcode = '42501';
   end if;
   select * into r from public.kpi_rules where id = p_rule_id;
@@ -252,13 +256,18 @@ grant select on public.projects, public.project_evidence, public.legislative_act
 grant insert on public.citizen_requests to anon, authenticated;
 grant select, insert, update, delete on public.staff_profiles, public.projects, public.project_evidence, public.legislative_activities, public.citizen_requests, public.kpi_rules, public.kpi_assessments, public.audit_logs to authenticated;
 grant usage, select on sequence public.audit_logs_id_seq to authenticated;
-grant execute on function public.is_donfedrep_staff(text[]) to authenticated;
+revoke all on function private.is_donfedrep_staff(text[]) from public, anon;
+grant execute on function private.is_donfedrep_staff(text[]) to authenticated;
+revoke all on function public.write_donfedrep_audit() from public, anon, authenticated;
+revoke all on function private.create_donfedrep_staff_profile() from public, anon, authenticated;
+revoke all on function public.assess_kpi_rule(uuid) from public, anon;
+revoke all on function public.assess_all_kpi_rules() from public, anon;
 grant execute on function public.assess_kpi_rule(uuid) to authenticated;
 grant execute on function public.assess_all_kpi_rules() to authenticated;
 
 -- New auth users receive a restricted service_officer profile. An existing project owner
 -- must promote the first administrator manually using the SQL in docs/ADMIN_SETUP.md.
-create or replace function public.create_donfedrep_staff_profile()
+create or replace function private.create_donfedrep_staff_profile()
 returns trigger language plpgsql security definer set search_path = public
 as $$
 begin
@@ -269,5 +278,5 @@ begin
 end;
 $$;
 drop trigger if exists on_auth_user_created_donfedrep on auth.users;
-create trigger on_auth_user_created_donfedrep after insert on auth.users for each row execute function public.create_donfedrep_staff_profile();
+create trigger on_auth_user_created_donfedrep after insert on auth.users for each row execute function private.create_donfedrep_staff_profile();
 
