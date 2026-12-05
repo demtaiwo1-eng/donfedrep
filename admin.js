@@ -1,4 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.0';
 
 const config = window.DONFEDREP_CONFIG || {};
 const ready = Boolean(config.supabaseUrl && config.supabaseAnonKey &&
@@ -63,7 +63,8 @@ async function publishProject(id,button) {
     const {data:evidence,error:evidenceError}=await supabase.from('project_evidence').select('id').eq('project_id',id);
     if(evidenceError) throw evidenceError;
     if(!evidence?.length) throw new Error('Add at least one evidence source before publishing this project.');
-    const {error:evError}=await supabase.from('project_evidence').update({verified:true,is_public:true,verified_at:new Date().toISOString()}).eq('project_id',id);
+    const verifier=(await supabase.auth.getUser()).data.user.id;
+    const {error:evError}=await supabase.from('project_evidence').update({verified:true,is_public:true,verified_by:verifier,verified_at:new Date().toISOString()}).eq('project_id',id);
     if(evError) throw evError;
     const {error}=await supabase.from('projects').update({status:'published',published_at:new Date().toISOString()}).eq('id',id);
     if(error) throw error;
@@ -118,6 +119,7 @@ async function onSession(session) {
   document.getElementById('roleLabel').textContent=data.role.replaceAll('_',' ').toUpperCase();
   authPanel.classList.add('hidden');dashboard.classList.remove('hidden');document.getElementById('signOutButton').classList.remove('hidden');
   document.getElementById('projectForm').classList.toggle('hidden',!can(['admin','researcher']));
+  document.getElementById('legislativeForm').classList.toggle('hidden',!can(['admin','researcher','publisher']));
   document.getElementById('ruleForm').classList.toggle('hidden',!can(['admin']));
   document.getElementById('runAssessments').classList.toggle('hidden',!can(['admin','researcher']));
   await refreshDashboard();
