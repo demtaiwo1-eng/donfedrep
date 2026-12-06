@@ -347,6 +347,7 @@ on public.audit_logs for select to authenticated using ((select private.is_donfe
 -- Explicit grants are required for the Supabase Data API on newer projects.
 grant usage on schema public to anon, authenticated;
 grant select on public.projects, public.project_evidence, public.legislative_activities, public.kpi_rules, public.kpi_assessments to anon, authenticated;
+revoke all on public.citizen_requests from public, anon;
 grant insert on public.citizen_requests to anon, authenticated;
 grant select, insert, update, delete on public.staff_profiles, public.projects, public.project_evidence, public.legislative_activities, public.citizen_requests, public.kpi_rules, public.kpi_assessments, public.audit_logs to authenticated;
 grant usage, select on sequence public.audit_logs_id_seq to authenticated;

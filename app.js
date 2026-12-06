@@ -1,6 +1,3 @@
-const menu=document.getElementById("menuToggle");const nav=document.getElementById("mainNav");menu?.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});nav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu?.setAttribute("aria-expanded","false");}));const theme=document.getElementById("themeToggle");theme?.addEventListener("click",()=>{document.body.classList.toggle("dark");theme.setAttribute("aria-label",document.body.classList.contains("dark")?"Switch to light theme":"Switch to dark theme");});document.getElementById("year").textContent=new Date().getFullYear();
-
-
 async function loadPublicProjects(){
   const config=window.DONFEDREP_CONFIG||{};
   if(!config.supabaseUrl||!config.supabaseAnonKey||config.supabaseUrl.includes('YOUR_PROJECT')||config.supabaseAnonKey.includes('YOUR_'))return;

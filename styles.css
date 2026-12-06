@@ -1,6 +1,6 @@
 
 /* DONFEDREP campaign front door — design system adapted from the Sharafadeen Alli reference */
-:root{--don-green:#087b3d;--don-green-dark:#064326;--don-blue:#087fb5;--don-white:#ffffff;--don-ink:#193b29;--don-muted:#65766b;--don-line:#dce9df;--don-paper:#f5faf6;--don-white:#fff}
+:root{--don-green:#087b3d;--don-green-dark:#064326;--don-blue:#087fb5;--don-white:#ffffff;--don-red:#087fb5;--don-ink:#193b29;--don-muted:#65766b;--don-line:#dce9df;--don-paper:#f5faf6;--don-white:#fff}
 html{scroll-behavior:smooth;scroll-padding-top:95px}body{margin:0;background:var(--don-paper);color:var(--don-ink);font-family:"DM Sans",sans-serif;line-height:1.55}h1,h2,h3,b,strong{font-family:Manrope,sans-serif}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit;box-sizing:border-box}
 .campaign-nav{height:82px;padding:0 clamp(18px,4vw,62px);display:flex;align-items:center;gap:22px;background:#fff;border-bottom:1px solid var(--don-line);position:sticky;top:0;z-index:30}
 .campaign-brand{display:flex;align-items:center;gap:11px;font:900 15px Manrope;letter-spacing:.08em;white-space:nowrap}.campaign-brand small{display:block;font:800 8px "DM Sans";letter-spacing:.13em;color:#6d8073;margin-top:3px}
@@ -28,3 +28,40 @@ html{scroll-behavior:smooth;scroll-padding-top:95px}body{margin:0;background:var
 .dark{--don-paper:#0d1711;--don-ink:#eaf2ec;--don-muted:#b5c5b9;--don-line:#30473a;background:#0d1711;color:#eaf2ec}.dark .campaign-nav,.dark .campaign-section,.dark .public-request-form,.dark .record-panel,.dark .public-project-card{background:#14231a;color:#eaf2ec;border-color:#30473a}.dark .campaign-context small,.dark .section-head>p,.dark .journey-track p,.dark .priority-grid p,.dark .record-panel-body p,.dark .public-update-item p,.dark .public-update-item small{color:#b5c5b9}.dark .campaign-section h2,.dark .priority-grid h3,.dark .record-panel-body h3{color:#eaf2ec}.dark .journey-track article,.dark .priority-grid article,.dark .contact-intro{background:#1a3323;border-color:#30473a}.dark .journey-track b{color:#eaf2ec}.dark .subject-card,.dark .assessment-card{background:#14231a;color:#eaf2ec}.dark .subject-name{color:#eaf2ec}.dark .subject-card p,.dark .assessment-card p{color:#b5c5b9}.dark .subject-meta,.dark .assessment-card>div:not(.assessment-head){border-color:#30473a}.dark .subject-meta span,.dark .subject-card-top,.dark .assessment-head{color:#a8bcad}.dark .public-request-form input,.dark .public-request-form select,.dark .public-request-form textarea{background:#0d1711;color:#eaf2ec;border-color:#30473a}.dark .record-panel-head{border-color:#30473a;color:#c4d5c8}.dark .record-panel-body .record-symbol{background:#1b3c28}.dark .campaign-quicklinks{border-color:#30473a;color:#c4d5c8}.dark .campaign-quicklinks>span{color:#9fb4a4}
 @media(max-width:900px){.campaign-hero{grid-template-columns:1fr .85fr;gap:25px}.campaign-hero h1{font-size:clamp(3.4rem,8vw,5.7rem)}.journey-track{grid-template-columns:repeat(2,minmax(0,1fr))}.priority-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.campaign-quicklinks{justify-content:flex-start}.campaign-quicklinks>span{width:100%}}
 @media(max-width:650px){.campaign-nav{height:72px;padding:0 14px;gap:9px}.campaign-brand{font-size:12px;gap:8px}.campaign-brand small{font-size:7px}.brand-mark{width:35px;height:35px}.campaign-context{display:none}.nav-actions{margin-left:auto}.theme-toggle{width:36px;height:36px}.menu-toggle{width:61px;height:50px}.campaign-main{padding:12px 12px 35px}.campaign-hero{display:block;min-height:0;padding:25px 20px;border-radius:18px}.campaign-hero h1{font-size:clamp(3.2rem,15vw,4.7rem)}.hero-statement{gap:12px;padding:13px}.hero-statement>span{width:53px;height:53px;flex-basis:53px}.hero-actions{align-items:flex-start;flex-direction:column;gap:15px}.subject-card{margin-top:28px;min-height:0;padding:23px}.campaign-quicklinks{gap:13px;padding:17px 5px}.campaign-quicklinks a{font-size:9px}.campaign-section{padding:21px 17px;margin:15px 0;border-radius:17px}.section-head{display:block}.section-head>p{margin-top:13px}.journey-track,.priority-grid,.records-grid,.contact-layout,.accountability-band{grid-template-columns:1fr}.journey-track article{min-height:125px}.priority-grid article{min-height:0}.accountability-band{padding:28px 20px;gap:23px}.public-request-form{grid-template-columns:1fr;padding:17px}.public-request-form label,.public-request-form label:nth-child(4),.public-request-form label:nth-child(5),.public-request-form .form-feedback{grid-column:1}.public-request-form .hero-primary{grid-column:1}.register-populated{grid-template-columns:1fr}.campaign-footer{align-items:flex-start;flex-direction:column;gap:10px;padding:25px 20px}.campaign-footer p{margin:0}.campaign-footer>span{white-space:normal}}
+
+/* DONFEDREP front door: faithful structural adaptation of the Sharafadeen Alli reference */
+.apc-intro-nav{min-height:82px;flex-direction:row;align-items:center}
+.apc-intro-nav .intro-party-identity{margin-left:auto;margin-right:18px}
+.apc-intro-nav .intro-menu-toggle{min-width:76px;min-height:54px}
+.apc-hero{min-height:480px}
+.apc-hero .intro-hero-copy{position:relative;z-index:2;max-width:760px}
+.apc-hero .intro-kicker{color:#b8f1cb;font-weight:950;letter-spacing:.2em}
+.apc-hero-statement{max-width:490px}
+.apc-profile-card{min-height:380px}
+.apc-profile-emblem{width:64px;height:64px;margin-top:20px}
+.apc-journey-section,.apc-manifesto-section{padding:clamp(20px,3vw,32px);margin:24px 0;border:1px solid var(--don-line);border-radius:22px;box-shadow:0 12px 32px #123a1c0a}
+.apc-journey-section .intro-section-heading,.apc-manifesto-section .intro-section-heading{margin-bottom:16px}
+.apc-journey-section h2,.apc-manifesto-section h2{font-size:clamp(1.6rem,3.5vw,2.5rem);font-weight:950;letter-spacing:-.045em}
+.apc-timeline{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.apc-timeline article{min-height:125px;padding:17px;border:0;border-radius:14px;background:linear-gradient(145deg,#eff8f1,#f2faff)}
+.apc-timeline article>span{font-size:.78rem;font-weight:1000;color:var(--don-green)}
+.apc-timeline b{font-size:1rem;font-weight:900;line-height:1.18;color:#173c28}
+.apc-timeline p{font-size:.78rem;color:#526b59;font-weight:700}
+.apc-pillars-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.apc-pillars-grid article{min-height:126px;padding:16px;border:1px solid var(--don-line);border-radius:15px;background:#f8fcf9;display:flex;flex-direction:column;gap:9px}
+.apc-pillars-grid article>span{width:38px;height:38px;flex-basis:38px;border-radius:12px;background:var(--don-green);color:#fff;font-size:1.05rem}
+.apc-pillars-grid h3{font-size:.95rem;font-weight:950;line-height:1.2}
+.apc-pillars-grid p{font-size:.8rem}
+.apc-intro-nav .context-mark,.apc-profile-emblem{background:linear-gradient(145deg,var(--don-green) 0 33%,#fff 33% 66%,var(--don-blue) 66%);color:var(--don-green-dark)}
+.apc-profile-card .subject-name{font-size:clamp(1.55rem,3vw,2.1rem)}
+.apc-profile-card .subject-card-rule{background:linear-gradient(90deg,var(--don-green),var(--don-blue))}
+.apc-profile-card h2,.apc-profile-card .subject-name{color:#153d29}
+.campaign-drawer{overflow:hidden}
+.campaign-drawer nav{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:900px){.apc-hero{grid-template-columns:1fr}.apc-profile-card{min-height:260px}.apc-timeline,.apc-pillars-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.apc-intro-nav{padding:12px 15px;gap:10px}.apc-intro-nav .intro-party-identity{display:none}.apc-intro-nav .intro-menu-toggle{margin-left:auto;min-width:64px}.apc-hero{padding:25px;min-height:0;border-radius:18px}.apc-profile-card{min-height:240px}.apc-timeline,.apc-pillars-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.apc-timeline article{min-height:115px;padding:13px}.apc-timeline b{font-size:.9rem}}
+body.dark .apc-journey-section,body.dark .apc-manifesto-section{background:#14261b;border-color:#35513e}
+body.dark .apc-journey-section h2,body.dark .apc-manifesto-section h2{color:#edf7ef}
+body.dark .apc-timeline article,body.dark .apc-pillars-grid article{background:#1b3525;border-color:#35513e}
+body.dark .apc-timeline b,body.dark .apc-pillars-grid h3{color:#edf7ef}
+body.dark .apc-timeline p{color:#bdd0c1}
