@@ -29,20 +29,18 @@ begin
 end;
 $assert$;
 insert into public.citizen_requests(full_name,contact,category,title,message)
-values ('CI Test Visitor','test@example.com','Other','CI test request','This is a synthetic request used only to test database permissions.')
-returning id \gset request_
-select set_config('donfedrep.request_id', :'request_id', true);
+values ('CI Test Visitor','test@example.com','Other','CI test request','This is a synthetic request used only to test database permissions.');
 
 -- The authorised service team can update the request; resolution is timestamped.
 reset role;
 set role authenticated;
 update public.citizen_requests set status='resolved'
-where id=:'request_id';
+where title='CI test request' and contact='test@example.com';
 do $assert$
 begin
   if not exists (
     select 1 from public.citizen_requests
-    where id = current_setting('donfedrep.request_id')::uuid and resolved_at is not null
+    where title='CI test request' and contact='test@example.com' and resolved_at is not null
   ) then
     raise exception 'Resolved request must have resolved_at timestamp';
   end if;
