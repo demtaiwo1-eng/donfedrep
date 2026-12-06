@@ -21,7 +21,7 @@ update public.projects set status='published',published_at=now() where id=:'proj
 -- A public visitor can submit a request but cannot read private case records.
 reset role;
 set role anon;
-select case when (select count(*) from public.citizen_requests) = 0 then 1 else 1/0 end;
+select case when has_table_privilege('anon','public.citizen_requests','SELECT') then 1/0 else 1 end;
 insert into public.citizen_requests(full_name,contact,category,title,message)
 values ('CI Test Visitor','test@example.com','Other','CI test request','This is a synthetic request used only to test database permissions.')
 returning id \gset request_
