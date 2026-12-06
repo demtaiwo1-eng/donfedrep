@@ -352,6 +352,12 @@ grant insert on public.citizen_requests to anon, authenticated;
 grant select, insert, update, delete on public.staff_profiles, public.projects, public.project_evidence, public.legislative_activities, public.citizen_requests, public.kpi_rules, public.kpi_assessments, public.audit_logs to authenticated;
 grant usage, select on sequence public.audit_logs_id_seq to authenticated;
 
+-- Defence in depth: keep private request records unreadable to anonymous callers.
+-- Place this after all table grants so later privilege changes cannot accidentally
+-- re-introduce anonymous SELECT access.
+revoke select on table public.citizen_requests from anon, public;
+
+
 create or replace function private.create_donfedrep_staff_profile()
 returns trigger language plpgsql security definer
 set search_path = ''
