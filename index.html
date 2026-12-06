@@ -2,91 +2,99 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#087b3d"><meta name="description" content="DONFEDREP — public information, constituency representation, campaign records and accountability for Hon. Folajimi Oyekunle (DON), Ibadan North Federal Constituency.">
+<meta name="theme-color" content="#087b3d">
+<meta name="description" content="DONFEDREP — public information, constituency records and accountability for Hon. Folajimi Oyekunle (DON), Ibadan North Federal Constituency.">
 <title>DONFEDREP | Hon. Folajimi Oyekunle (DON)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./donfedrep-frontdoor.css">
 </head>
 <body>
-<header class="campaign-nav apc-intro-nav">
-<a class="campaign-brand intro-brand" href="#home"><span class="brand-mark">D</span><span>DONFEDREP<small>IBADAN NORTH · PUBLIC INFORMATION</small></span></a>
-<div class="campaign-context intro-party-identity"><span class="context-mark">APM</span><span><b>APM · ALLIED PEOPLES’ MOVEMENT</b><small>INTEGRITY · SACRIFICE · SERVICE</small></span></div>
-<div class="nav-actions"><button class="theme-toggle" id="themeToggle" aria-label="Toggle colour theme" title="Toggle colour theme">◐</button><button class="menu-toggle intro-menu-toggle" id="menuToggle" aria-label="Open campaign menu" aria-expanded="false"><span></span><span></span><span></span><b>MENU</b></button></div>
+<section class="intro-page donfedrep-intro" id="intro-page" aria-label="DONFEDREP public campaign information">
+<header class="intro-nav apc-intro-nav">
+<a class="intro-brand" href="#home"><span class="intro-mark apc-brand-mark">D</span><span class="intro-brand-name">DONFEDREP · IBADAN NORTH<small>PUBLIC INFORMATION & ACCOUNTABILITY</small></span></a>
+<div class="intro-party-identity" aria-label="Allied Peoples’ Movement party identity">
+<svg class="intro-party-flag" viewBox="0 0 180 112" role="img" aria-label="APM green, white and blue party colours"><rect x="1" y="1" width="178" height="110" rx="7" fill="#fff" stroke="#d7e2dc" stroke-width="2"/><path d="M4 4h57v104H4z" fill="#087b3d"/><path d="M61 4h58v104H61z" fill="#fff"/><path d="M119 4h57v104h-57z" fill="#087fb5"/><text x="90" y="66" text-anchor="middle" fill="#087b3d" font-size="24" font-weight="900" letter-spacing="2">APM</text></svg>
+<span><b>APM</b><small>ALLIED PEOPLES’ MOVEMENT</small></span></div>
+<div class="intro-nav-actions"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle colour theme" title="Toggle colour theme">◐</button><button class="intro-menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span><b>MENU</b></button></div>
 </header>
-<main id="home" class="campaign-main">
-<section class="campaign-hero apc-hero">
-<div class="hero-copy intro-hero-copy">
-<div class="campaign-kicker intro-kicker"><span></span> IBADAN NORTH · APM · OYO STATE</div>
-<h1>FOLAJIMI<br><em>OYEKUNLE.</em></h1>
-<p class="hero-subtitle apc-hero-subtitle">HON. FOLAJIMI OYEKUNLE (DON)</p>
-<div class="hero-statement apc-hero-statement"><span>DON</span><strong>IBADAN NORTH<br>FEDERAL CONSTITUENCY</strong><i>PUBLIC INFORMATION & ACCOUNTABILITY</i></div>
-<div class="hero-actions"><a class="hero-primary" href="#public-records">EXPLORE PUBLIC RECORDS <b>↗</b></a><a class="hero-secondary" href="#journey">THE PUBLIC JOURNEY ↓</a></div>
-<p class="hero-disclaimer">A public information platform. Statements, proposals and reported activities should be checked against their original sources.</p>
+<main id="home" class="intro-content compact-intro-content apc-intro-content">
+<section class="intro-hero compact-hero apc-hero" aria-labelledby="campaign-title">
+<div class="intro-hero-copy">
+<span class="intro-kicker">APM · IBADAN NORTH · OYO STATE</span>
+<h1 id="campaign-title">FOLAJIMI OYEKUNLE.</h1>
+<p class="apc-hero-subtitle">HON. FOLAJIMI OYEKUNLE (DON)</p>
+<div class="apc-hero-statement"><span>DON</span><strong>IBADAN NORTH<br>FEDERAL CONSTITUENCY.</strong><i>PUBLIC INFORMATION & ACCOUNTABILITY</i></div>
+<div class="intro-hero-actions"><a class="intro-enter intro-enter-large" href="#public-records">EXPLORE PUBLIC RECORDS ↗</a><a class="intro-secondary" href="#campaign-journey">THE PUBLIC JOURNEY ↓</a></div>
+<p class="intro-disclaimer">Public information platform. Proposals, reported activities and completed outcomes are kept distinct and should be checked against their sources.</p>
 </div>
-<aside class="subject-card apc-profile-card">
-<div class="subject-card-top"><span>CONSTITUENCY PROFILE</span><span class="subject-live">● PUBLIC RECORD</span></div>
-<div class="subject-monogram apc-profile-emblem">DON</div>
-<div class="subject-card-rule apc-profile-rule"></div>
-<div class="subject-name">Hon. Folajimi<br>Oyekunle</div>
-<p>Campaign profile for Ibadan North Federal Constituency, Oyo State.</p>
-<div class="subject-meta"><span>FEDERAL CONSTITUENCY</span><b>IBADAN NORTH</b></div>
-<div class="subject-meta"><span>PARTY</span><b>APM · ALLIED PEOPLES’ MOVEMENT</b></div><div class="subject-meta"><span>STATE</span><b>OYO STATE · NIGERIA</b></div>
+<aside class="intro-profile-card apc-profile-card" aria-label="Candidate and constituency profile">
+<div class="don-profile-top"><span class="intro-profile-label">CONSTITUENCY PROFILE</span><span class="don-record-indicator">● PUBLIC RECORD</span></div>
+<div class="apc-profile-graphic don-profile-graphic"><span>IBADAN</span><b>NORTH</b><small>APM</small></div>
+<div class="don-profile-rule"></div>
+<h2>Hon. Folajimi Oyekunle (DON)</h2>
+<p>Campaign information for Ibadan North Federal Constituency, Oyo State, Nigeria.</p>
+<div class="don-profile-meta"><span>PARTY</span><b>Allied Peoples’ Movement (APM)</b></div>
+<div class="don-profile-meta"><span>APM MOTTO</span><b>Integrity · Sacrifice · Service</b></div>
 <a href="#public-records">VIEW PUBLIC RECORDS ↗</a>
 </aside>
-<div class="hero-ring ring-one"></div><div class="hero-ring ring-two"></div>
 </section>
 
-<section class="campaign-section journey-section" id="journey">
-<div class="section-head intro-section-heading"><div><span class="section-kicker intro-kicker">PUBLIC RECORD · BACKGROUND</span><h2>A public journey.<br><em>A record to follow.</em></h2></div><p>This section is reserved for verified biographical milestones, public offices and dated records. Entries should include sources rather than unsupported claims.</p></div>
-<div class="journey-track apc-timeline">
-<article><span>01</span><b>PUBLIC SERVICE</b><p>Verified background and service history will be added with source references.</p></article>
-<article><span>02</span><b>CONSTITUENCY</b><p>Ibadan North Federal Constituency, Oyo State.</p></article>
-<article><span>03</span><b>LEGISLATIVE RECORD</b><p>Published motions, bills, debates and other attributable records.</p></article>
-<article><span>04</span><b>PUBLIC ENGAGEMENT</b><p>Dated engagements and announcements with traceable sources.</p></article>
+<section class="apc-journey-section" id="campaign-journey" aria-labelledby="journey-title">
+<div class="intro-section-heading"><span class="intro-kicker">A PUBLIC JOURNEY</span><h2 id="journey-title">A record to follow.<br>Information to verify.</h2><p>Verified biographical milestones, public offices and dated records belong here only when supported by attributable sources.</p></div>
+<div class="apc-timeline">
+<article><span>01</span><h3>Public service</h3><p>Verified background and service history, when sourced.</p></article>
+<article><span>02</span><h3>Constituency</h3><p>Ibadan North Federal Constituency, Oyo State.</p></article>
+<article><span>03</span><h3>Legislative record</h3><p>Published motions, bills, debates and attributable records.</p></article>
+<article><span>04</span><h3>Public engagement</h3><p>Dated engagements and announcements with traceable sources.</p></article>
 </div>
-<p class="source-note">No dates, achievements or offices are inferred. Verified records will be published with their original sources.</p>
+<p class="apc-source-note">No dates, achievements or offices are inferred. Verified records will be published with their original sources.</p>
 </section>
-<section class="campaign-section priorities-section" id="priorities">
-<div class="section-head"><div><span class="section-kicker">CONSTITUENCY AGENDA</span><h2>Issues that matter<br><em>to the constituency.</em></h2></div><p>Public priorities and proposals should be clearly distinguished from completed work. This framework does not imply that a proposal has been adopted or delivered.</p></div>
-<div class="priority-grid apc-pillars-grid">
-<article><span>01</span><h3>Infrastructure</h3><p>Roads, drainage, transport, water and community facilities.</p></article>
-<article><span>02</span><h3>Education</h3><p>Schools, skills development, learning access and youth opportunity.</p></article>
-<article><span>03</span><h3>Healthcare</h3><p>Primary care access, health facilities and community wellbeing.</p></article>
-<article><span>04</span><h3>Jobs & enterprise</h3><p>Small businesses, local trade, vocational skills and employment.</p></article>
-<article><span>05</span><h3>Community services</h3><p>Public service access, social support and responsive case handling.</p></article>
-<article><span>06</span><h3>Representation</h3><p>Legislative activity, public communication and constituency engagement.</p></article>
+
+<section class="apc-manifesto-section" id="constituency-priorities" aria-labelledby="priorities-title">
+<div class="intro-section-heading"><span class="intro-kicker">CONSTITUENCY PRIORITIES</span><h2 id="priorities-title">The issues shaping<br>Ibadan North.</h2><p>Issue categories organise public discussion. They are not presented as verified promises or adopted policy positions.</p></div>
+<div class="apc-pillars-grid">
+<article><span>01</span><div><h3>Infrastructure</h3><p>Roads, drainage, transport, water and community facilities.</p></div></article>
+<article><span>02</span><div><h3>Education</h3><p>Schools, skills development, learning access and youth opportunity.</p></div></article>
+<article><span>03</span><div><h3>Healthcare</h3><p>Primary care access, health facilities and community wellbeing.</p></div></article>
+<article><span>04</span><div><h3>Jobs & enterprise</h3><p>Small businesses, local trade, vocational skills and employment.</p></div></article>
+<article><span>05</span><div><h3>Community services</h3><p>Public service access, social support and responsive case handling.</p></div></article>
+<article><span>06</span><div><h3>Representation</h3><p>Legislative activity, public communication and constituency engagement.</p></div></article>
 </div>
-<p class="source-note">These are neutral issue categories for organising public information, not verified promises or a statement of the subject’s policy positions.</p>
+<p class="apc-source-note">These are neutral issue categories for organising public information, not verified promises or a statement of the candidate’s policy positions.</p>
 </section>
-<section class="campaign-section public-records-section" id="public-records">
-<div class="section-head"><div><span class="section-kicker">PUBLIC RECORDS</span><h2>Information you can<br><em>check for yourself.</em></h2></div><p>Published records should carry a date, a clear status and supporting evidence. Unverified submissions remain unpublished.</p></div>
-<div class="records-grid">
-<div class="record-panel" id="projects"><div class="record-panel-head"><span>01 / PROJECT REGISTER</span><span class="record-tag">EVIDENCE-LED</span></div><div class="record-panel-body" id="publicProjectRegister"><div class="record-symbol">▦</div><h3>Project records will appear here</h3><p>Verified public projects, locations, delivery stages and supporting evidence will be listed here when approved records are available.</p><a href="./admin.html">STAFF ACCESS ↗</a></div></div>
-<div class="record-panel" id="updates"><div class="record-panel-head"><span>02 / OFFICIAL UPDATES</span><span class="record-tag">SOURCE-LINKED</span></div><div class="record-panel-body" id="publicUpdates"><div class="record-symbol">↗</div><h3>Public updates</h3><p>Published legislative records and official updates will appear here with dates and links to their sources.</p></div></div>
+
+<section class="compact-sources-section apc-sources-section" id="public-records" aria-labelledby="records-title">
+<div class="don-section-heading"><div><span class="intro-kicker">PUBLIC RECORDS</span><h2 id="records-title">Evidence before claims.</h2></div><p>Published records carry a date, status and supporting evidence. Unverified submissions remain unpublished.</p></div>
+<div class="don-record-grid">
+<article class="don-record-panel" id="projects"><div class="don-record-panel-head"><span>01 / PROJECT REGISTER</span><b>EVIDENCE-LED</b></div><div class="record-panel-body" id="publicProjectRegister"><div class="record-symbol">▦</div><h3>Project records will appear here</h3><p>Verified public projects, locations, delivery stages and supporting evidence will be listed when approved records are available.</p><a href="./admin.html">STAFF ACCESS ↗</a></div></article>
+<article class="don-record-panel" id="updates"><div class="don-record-panel-head"><span>02 / OFFICIAL UPDATES</span><b>SOURCE-LINKED</b></div><div class="record-panel-body" id="publicUpdates"><div class="record-symbol">↗</div><h3>Public updates</h3><p>Published legislative records and official updates will appear here with dates and source links.</p></div></article>
 </div>
 </section>
-<section class="accountability-band" id="accountability">
-<div><span class="section-kicker">PUBLIC ACCOUNTABILITY</span><h2>Show the evidence.<br><em>State the status.</em></h2><p>Every performance measure should be calculated from published criteria and verifiable records. Proposals, activities and completed outcomes must never be treated as the same thing.</p><a href="#contact" class="accountability-link">ASK A QUESTION ↗</a></div>
-<div class="assessment-card"><div class="assessment-head"><span>RECORD STATUS</span><span>HOW TO READ IT</span></div><div><b class="pass">VERIFIED</b><p>Supporting evidence has been checked and the record is approved for publication.</p></div><div><b class="pending">PENDING</b><p>Submitted information is awaiting verification. It is not presented as a confirmed result.</p></div><div><b class="fail">NOT VERIFIED</b><p>Evidence is absent, invalid or does not support the stated claim.</p></div></div>
+
+<section class="apc-final-cta" id="accountability">
+<div><span class="intro-kicker">PUBLIC ACCOUNTABILITY</span><h2>Show the evidence.<br>State the status.</h2><p>Proposals, activities and completed outcomes must never be treated as the same thing. Public measures should follow published criteria and verifiable records.</p><a class="intro-enter intro-enter-large" href="#contact">ASK A QUESTION ↗</a></div>
+<div class="don-status-list"><article><b class="verified">VERIFIED</b><p>Evidence has been checked and the record approved for publication.</p></article><article><b class="pending">PENDING</b><p>Submitted information is awaiting verification; it is not a confirmed result.</p></article><article><b class="unverified">NOT VERIFIED</b><p>Evidence is absent, invalid or does not support the stated claim.</p></article></div>
 </section>
-<section class="campaign-section contact-section" id="contact">
-<div class="section-head"><div><span class="section-kicker">CONSTITUENCY CONTACT</span><h2>Raise an issue.<br><em>Share a concern.</em></h2></div><p>Use the form to submit a constituency service request. Do not include passwords, bank details or unnecessary sensitive information.</p></div>
-<div class="contact-layout"><div class="contact-intro"><div class="contact-monogram">DON</div><h3>Ibadan North</h3><p>Constituency requests and community concerns can be submitted for follow-up by authorised staff.</p><span>PRIVATE CASE DETAILS ARE NOT PUBLICLY DISPLAYED.</span></div>
+
+<section class="apc-final-cta don-contact-section" id="contact">
+<div><span class="intro-kicker">CONSTITUENCY CONTACT</span><h2>Raise an issue.<br>Share a concern.</h2><p>Submit a constituency service request for follow-up by authorised staff. Do not include passwords, bank details or unnecessary sensitive information.</p><div class="don-contact-mark">IBADAN NORTH · APM</div></div>
 <form id="publicRequestForm" class="public-request-form">
 <label>Your name<input name="full_name" required maxlength="120" autocomplete="name"></label>
 <label>Email or phone<input name="contact" required maxlength="160" autocomplete="email"></label>
 <label>Request type<select name="category" required><option value="">Select a category</option><option>Community infrastructure</option><option>Education</option><option>Healthcare</option><option>Social support</option><option>Public service complaint</option><option>Other</option></select></label>
 <label>Subject<input name="title" required maxlength="180"></label>
 <label>Details<textarea name="message" required minlength="20" maxlength="4000" rows="4"></textarea></label>
-<button class="hero-primary" type="submit">SUBMIT REQUEST ↗</button><p class="form-feedback" id="publicRequestFeedback" aria-live="polite">Your details are used only to respond to this request.</p>
-</form></div>
+<button class="don-submit" type="submit">SUBMIT REQUEST ↗</button><p class="form-feedback" id="publicRequestFeedback" aria-live="polite">Your details are used only to respond to this request.</p>
+</form>
 </section>
 </main>
-<footer class="campaign-footer intro-footer"><a class="campaign-brand" href="#home"><span class="brand-mark">D</span><span>DONFEDREP<small>IBADAN NORTH · PUBLIC INFORMATION</small></span></a><p>APM · Integrity, Sacrifice and Service · Public information and transparent constituency reporting.</p><span>© <span id="year"></span> DONFEDREP · Nigeria</span></footer>
-<aside class="campaign-drawer" id="campaignDrawer" aria-hidden="true"><div class="drawer-head"><b>DONFEDREP MENU</b><button id="closeMenu" aria-label="Close menu">×</button></div><p>PUBLIC INFORMATION & OPERATIONS</p><nav id="mainNav"><a href="#home">Campaign home <span>↗</span></a><a href="#journey">Public journey <span>↗</span></a><a href="#priorities">Constituency priorities <span>↗</span></a><a href="#projects">Project register <span>↗</span></a><a href="#updates">Public updates <span>↗</span></a><a href="#accountability">Accountability <span>↗</span></a><a href="#contact">Citizen requests <span>↗</span></a><a class="drawer-admin" href="./admin.html">ADMIN DASHBOARD <span>↗</span></a></nav><small>DONFEDREP · IBADAN NORTH</small></aside><div class="drawer-scrim" id="drawerScrim"></div>
+<footer class="intro-footer don-footer"><a class="intro-brand" href="#home"><span class="intro-mark apc-brand-mark">D</span><span class="intro-brand-name">DONFEDREP · IBADAN NORTH<small>PUBLIC INFORMATION & ACCOUNTABILITY</small></span></a><p>APM · Integrity, Sacrifice and Service · Public information and transparent constituency reporting.</p><span>© <span id="year"></span> DONFEDREP · Nigeria</span></footer>
+</section>
+
+<aside class="campaign-drawer sidebar" id="campaignDrawer" aria-hidden="true"><div class="drawer-head"><b>DONFEDREP MENU</b><button id="closeMenu" type="button" aria-label="Close menu">×</button></div><p>PUBLIC INFORMATION & OPERATIONS</p><nav id="mainNav" aria-label="Campaign navigation"><a class="nav-link landing-menu-link" href="#home">Campaign home <span>↗</span></a><a class="nav-link" href="#campaign-journey">Public journey <span>↗</span></a><a class="nav-link" href="#constituency-priorities">Constituency priorities <span>↗</span></a><a class="nav-link" href="#projects">Project register <span>↗</span></a><a class="nav-link" href="#updates">Public updates <span>↗</span></a><a class="nav-link" href="#accountability">Accountability <span>↗</span></a><a class="nav-link" href="#contact">Citizen requests <span>↗</span></a><a class="nav-link drawer-admin" href="./admin.html">ADMIN DASHBOARD <span>↗</span></a></nav><small>DONFEDREP · IBADAN NORTH · APM</small></aside><div class="drawer-scrim scrim" id="drawerScrim"></div>
 <script src="./config.js"></script><script type="module" src="./app.js"></script>
 <script>
-(()=>{const drawer=document.getElementById('campaignDrawer'),scrim=document.getElementById('drawerScrim'),toggle=document.getElementById('menuToggle');function open(){drawer.classList.add('open');scrim.classList.add('show');drawer.setAttribute('aria-hidden','false');toggle.setAttribute('aria-expanded','true')}function close(){drawer.classList.remove('open');scrim.classList.remove('show');drawer.setAttribute('aria-hidden','true');toggle.setAttribute('aria-expanded','false')}toggle.addEventListener('click',open);document.getElementById('closeMenu').addEventListener('click',close);scrim.addEventListener('click',close);drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));document.getElementById('themeToggle').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';document.body.classList.toggle('dark',dark)});document.getElementById('year').textContent=new Date().getFullYear()})();
+(()=>{const drawer=document.getElementById('campaignDrawer'),scrim=document.getElementById('drawerScrim'),toggle=document.getElementById('menuToggle');function open(){drawer.classList.add('open');scrim.classList.add('show');drawer.setAttribute('aria-hidden','false');toggle.setAttribute('aria-expanded','true');document.body.classList.add('intro-open')}function close(){drawer.classList.remove('open');scrim.classList.remove('show');drawer.setAttribute('aria-hidden','true');toggle.setAttribute('aria-expanded','false');document.body.classList.remove('intro-open')}toggle.addEventListener('click',open);document.getElementById('closeMenu').addEventListener('click',close);scrim.addEventListener('click',close);drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));document.getElementById('themeToggle').addEventListener('click',()=>{const dark=!document.body.classList.contains('dark');document.body.classList.toggle('dark',dark);document.documentElement.dataset.theme=dark?'dark':'light'});document.getElementById('year').textContent=new Date().getFullYear()})();
 </script>
 </body></html>
