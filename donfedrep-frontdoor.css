@@ -122,3 +122,7 @@ body.dark .don-footer .intro-brand{color:#edf7ef}
 @media(max-width:900px){.apc-hero{grid-template-columns:1fr}.apc-profile-card{min-height:270px}.apc-timeline,.apc-pillars-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.apc-final-cta{grid-template-columns:1fr}.don-section-heading{display:block}.don-section-heading>p{margin-top:10px}}
 @media(max-width:620px){.apc-intro-nav{padding:10px 14px;gap:8px}.apc-intro-nav .intro-party-identity{display:none}.intro-nav-actions{margin-left:auto}.intro-menu-toggle{min-width:63px;min-height:49px}.theme-toggle{width:36px;height:36px}.intro-content{padding:12px 12px 30px}.apc-hero{min-height:0;padding:25px 20px;border-radius:18px}.apc-hero h1{font-size:clamp(2.9rem,14vw,4.6rem)}.apc-profile-card{min-height:0;margin-top:4px}.apc-timeline,.apc-pillars-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.apc-timeline article{min-height:112px;padding:13px}.apc-pillars-grid article{min-height:120px;padding:12px}.apc-final-cta{padding:22px 17px}.don-record-grid,.public-request-form{grid-template-columns:1fr}.public-request-form label:nth-child(4),.public-request-form label:nth-child(5),.public-request-form .form-feedback{grid-column:1}.don-footer{align-items:flex-start;flex-direction:column;gap:10px;padding:23px 18px}.don-footer p{margin:0}}
 @media(prefers-reduced-motion:reduce){.campaign-drawer.sidebar,.drawer-scrim.scrim{transition:none}}
+
+/* Keep the menu immediately actionable for keyboard, touch and automated browser users. */
+.campaign-drawer.sidebar{transition:none}
+.drawer-scrim.scrim{transition:none}
